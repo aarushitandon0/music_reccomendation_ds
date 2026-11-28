@@ -11,3 +11,5 @@ wheels/
 
 
 data
+artifacts/
+.ipynb_checkpoints/

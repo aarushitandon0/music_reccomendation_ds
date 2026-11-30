@@ -142,6 +142,31 @@ Useful options:
   `k + 1`.
 - `ds-music-evaluate` trains a temporary model if the artifact is missing.
 
+## Streamlit interface
+
+Train the model once if `artifacts/music_recommender.pkl.gz` is not present,
+then start the local interface:
+
+```bash
+uv run ds-music-train
+uv run streamlit run src/ds_music_reccomendation/app.py
+```
+
+Enter an `open.spotify.com/track/...` link or Spotify track ID, or search the
+dataset by song title and optionally artist. If a track is not in the local
+catalogue, the app and CLI can look it up through the Spotify Web API and use
+its duration and explicit flag to find approximate matches in the local
+catalogue; unavailable audio features are imputed from the training catalogue.
+Spotify's supported API does not provide audio features or a recommendations
+endpoint, so these fallback matches are less precise than recommendations for
+tracks already in the dataset.
+
+To enable the fallback, create a Spotify developer app and set the
+`SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` environment variables. Local
+catalogue lookups continue to work without Spotify credentials. The Streamlit
+app also uses these credentials to show album covers; set them in the process
+environment or in `.streamlit/secrets.toml` for a deployment.
+
 ## Evaluation approach
 
 There is no supervised ground truth, so the metrics are **proxies**, not user

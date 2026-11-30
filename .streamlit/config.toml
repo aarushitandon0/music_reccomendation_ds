@@ -1,0 +1,11 @@
+[theme]
+base = "dark"
+primaryColor = "#1ED760"
+linkColor = "#1ED760"
+backgroundColor = "#0B0B0B"
+secondaryBackgroundColor = "#181818"
+textColor = "#F5F5F5"
+borderColor = "#303030"
+baseRadius = "medium"
+showWidgetBorder = true
+showSidebarBorder = true

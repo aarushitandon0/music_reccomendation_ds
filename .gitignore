@@ -13,3 +13,6 @@ wheels/
 data
 artifacts/
 .ipynb_checkpoints/
+
+.env
+.streamlit/secrets.toml

@@ -6,7 +6,7 @@ import difflib
 import gzip
 import pickle
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -129,6 +129,43 @@ class MusicRecommender:
         if matches.empty:
             raise ValueError(f"Track ID {song_id!r} was not found in the catalogue.")
         return self.recommend_by_index(int(matches[0]), k)
+
+    def recommend_from_spotify_track(
+        self, track: Mapping[str, object], k: int = 10
+    ) -> pd.DataFrame:
+        """Recommend catalogue tracks from metadata for an out-of-catalogue Spotify track.
+
+        Spotify's supported track endpoint does not expose audio features, so the
+        fitted preprocessor imputes those unavailable values from the catalogue.
+        """
+
+        if k < 1:
+            raise ValueError("k must be at least 1")
+        self._require_fitted()
+        assert self.preprocessor_ is not None and self.model_ is not None
+        assert self.tracks_ is not None
+
+        features: dict[str, object] = {column: np.nan for column in FEATURE_COLUMNS}
+        features["duration_ms"] = track.get("duration_ms", np.nan)
+        features["explicit"] = track.get("explicit", np.nan)
+        matrix = self.preprocessor_.transform(pd.DataFrame([features], columns=FEATURE_COLUMNS))
+        distances, positions = self.model_.kneighbors(
+            np.asarray(matrix, dtype=np.float64),
+            n_neighbors=min(k + 1, self.model_.n_neighbors),
+        )
+
+        track_id = str(track.get("id", ""))
+        pairs = [
+            (int(position), float(distance))
+            for position, distance in zip(positions[0], distances[0])
+            if str(self.tracks_.iloc[int(position)]["id"]) != track_id
+        ][:k]
+        if not pairs:
+            return self._result_frame(np.array([], dtype=int), np.array([]))
+        result_positions, scores = zip(*pairs)
+        return self._result_frame(
+            np.asarray(result_positions), np.asarray(scores, dtype=np.float64)
+        )
 
     def find_track_index(self, name: str, artist: str | None = None) -> int:
         """Resolve a track title (optionally with artist) to a catalogue position."""

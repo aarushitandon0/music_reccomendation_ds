@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .data import DEFAULT_ARTIFACT
 from .recommender import MusicRecommender
+from .spotify import SpotifyAPIError, SpotifyClient
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,9 +23,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
     if not args.song and not args.song_id:
-        build_parser().error("provide a song title or --song-id")
+        parser.error("provide a song title or --song-id")
+    if args.count < 1:
+        parser.error("--count must be at least 1")
 
     try:
         model = MusicRecommender.load(args.model)
@@ -34,12 +38,33 @@ def main(argv: list[str] | None = None) -> None:
 
     try:
         if args.song_id:
-            recommendations = model.recommend_by_id(args.song_id, k=args.count)
-            seed = args.song_id
+            matches = model.tracks_.index[
+                model.tracks_["id"].astype(str) == args.song_id.strip()
+            ]
+            if matches.empty:
+                track = SpotifyClient().get_track(args.song_id.strip())
+                recommendations = model.recommend_from_spotify_track(
+                    track, k=args.count
+                )
+                seed = f"{track['name']} - {', '.join(a['name'] for a in track['artists'])}"
+            else:
+                recommendations = model.recommend_by_index(int(matches[0]), k=args.count)
+                seed = args.song_id
         else:
-            recommendations = model.recommend(args.song, k=args.count, artist=args.artist)
-            seed = args.song
-    except ValueError as error:
+            try:
+                seed_index = model.find_track_index(args.song, artist=args.artist)
+            except ValueError:
+                track = SpotifyClient().search_track(args.song, artist=args.artist)
+                recommendations = model.recommend_from_spotify_track(
+                    track, k=args.count
+                )
+                seed = f"{track['name']} - {', '.join(a['name'] for a in track['artists'])}"
+            else:
+                recommendations = model.recommend_by_index(
+                    seed_index, k=args.count
+                )
+                seed = args.song
+    except (SpotifyAPIError, ValueError) as error:
         print(error, file=sys.stderr)
         raise SystemExit(1) from error
 

@@ -138,16 +138,6 @@ def render_track_card(
 
 
 def main() -> None:
-    st.set_page_config(
-        page_title="Tune finder",
-        page_icon=":material/graphic_eq:",
-        layout="wide",
-    )
-    st.logo(
-        str(_LOGO_PATH),
-        size="large",
-        link="https://open.spotify.com",
-    )
     st.title("Tune finder", icon=":material/graphic_eq:")
     st.subheader("Find your next favorite song")
     st.caption(
@@ -364,5 +354,33 @@ def main() -> None:
                 )
 
 
+def run_app() -> None:
+    st.set_page_config(
+        page_title="Tune finder",
+        page_icon=":material/graphic_eq:",
+        layout="wide",
+    )
+    st.logo(str(_LOGO_PATH), size="large", link="https://open.spotify.com")
+    data_page = Path("app_pages") / "data_story.py"
+    page = st.navigation(
+        [
+            st.Page(
+                main,
+                title="Tune finder",
+                icon=":material/graphic_eq:",
+                default=True,
+                help="Search the local music catalogue or pick a random track to get similar songs.",
+            ),
+            st.Page(
+                data_page,
+                title="Data and process",
+                icon=":material/account_tree:",
+                help="Explore the source datasets, feature trends, clustering diagrams, and recommendation workflow.",
+            ),
+        ]
+    )
+    page.run()
+
+
 if __name__ == "__main__":
-    main()
+    run_app()

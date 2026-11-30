@@ -50,6 +50,16 @@ The original `test.ipynb` and `process.ipynb` notebooks are kept for reference.
 
 Requires Python 3.14 and [uv](https://docs.astral.sh/uv/).
 
+### Download the dataset
+
+Download the Spotify dataset from the
+[Kaggle music recommendation notebook](https://www.kaggle.com/code/vatsalmavani/music-recommendation-system-using-spotify-dataset/notebook),
+then place these CSV files in `src/data/` (create the folder if needed):
+`data.csv`, `data_w_genres.csv`, `data_by_artist.csv`,
+`data_by_genres.csv` and `data_by_year.csv`.
+
+### Install project dependencies
+
 ```bash
 uv sync
 uv run jupyter lab
@@ -151,6 +161,10 @@ then start the local interface:
 uv run ds-music-train
 uv run streamlit run src/ds_music_reccomendation/app.py
 ```
+
+Open the **Data and process** page from the app navigation to see the source
+datasets, feature groups, recommendation workflow, and the decade, yearly
+feature, genre, t-SNE and PCA diagrams from the preprocessing notebook.
 
 Enter an `open.spotify.com/track/...` link or Spotify track ID, or search the
 dataset by song title and optionally artist. If a track is not in the local
